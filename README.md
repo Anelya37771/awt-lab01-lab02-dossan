@@ -1,3 +1,18 @@
+# Advanced Web Technologies — Lab 01 & Lab 02
+
+- **Full name:** Anelya Dossan
+- **Group:** IT3-2301
+- **Lab number:** 01, 02
+
+## How to run
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 in your browser.
+
 # Course Catalog
 
 Lab 1 project for "Advanced Web Technologies" — a small course catalog built with Next.js 16 (App Router), React 19, and TypeScript.
