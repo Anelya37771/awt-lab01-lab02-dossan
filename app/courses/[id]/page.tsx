@@ -1,9 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getCourse} from "@/lib/courses";
+import { getCourse } from "@/lib/courses";
 import { LikeButton } from "@/components/LikeButton";
-
-
+import { EnrollForm } from "@/components/EnrollForm";
 
 export default async function CoursePage({
   params,
@@ -39,7 +38,13 @@ export default async function CoursePage({
         {course.title}
       </h1>
       <p className="max-w-2xl text-slate-600">{course.description}</p>
-      <LikeButton initialLikes={course.likes} />
+      <LikeButton courseId={course.id} initialLikes={course.likes} />
+      <div className="mt-4 flex flex-col gap-3 border-t border-slate-200 pt-6">
+        <h2 className="text-xl font-bold text-slate-900">
+          Enroll in this course
+        </h2>
+        <EnrollForm courseId={course.id} />
+      </div>
     </article>
   );
 }
