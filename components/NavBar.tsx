@@ -8,6 +8,7 @@ const links = [
   { href: "/courses", label: "Courses" },
   { href: "/filter", label: "Filter" },
   { href: "/about", label: "About" },
+  { href: "/account", label: "Account" },
 ];
 
 // Client Component only because of usePathname() — layout.tsx stays a Server Component.
