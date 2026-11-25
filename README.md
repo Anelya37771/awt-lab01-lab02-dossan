@@ -160,3 +160,13 @@ Each breakage was introduced in `course-catalog-api/main.py`, checked in Chrome 
 - Backend terminal: `"GET /courses HTTP/1.1" 500 Internal Server Error` and a traceback ending with `KeyError: 'ofset'`.
 - Cause: an unhandled exception turns into a 500 response produced outside CORSMiddleware, so it has no `access-control-*` headers and the browser reports it as a CORS error. CORS settings were fine.
 - How I found it: step 1 (`/courses`, requested by the Next.js server without CORS, also failed, so the cause is not CORS) and step 5 (the Python traceback in the FastAPI terminal).
+
+## Bonus (Lab 9, branch `lab9-extras`)
+
+Pairs with bonus 3 of `course-catalog-api` (branch `lab9-extras`, `token_version`).
+`/account` got a second button, **Log out on all devices**: the `logoutAll` Server Action
+reads the token from the cookie, calls `POST /auth/logout-all` with it, then deletes the
+cookie and redirects to `/login`. Checked: the action answered `303 /login` with
+`Set-Cookie: session=; Expires=1970`, and the old token sent straight to the API now gets
+**401** (in experiment 8, after an ordinary "Log out", it still got 200);
+`asel@example.com | token_version 1`. The ordinary "Log out" stays cookie-only.
