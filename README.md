@@ -1,8 +1,8 @@
-# Advanced Web Technologies — Lab 01, Lab 02 & Lab 05
+# Advanced Web Technologies — Labs 01, 02, 05, 08 & 09
 
 - **Full name:** Anelya Dossan
 - **Group:** IT3-2301
-- **Lab number:** 01, 02, 05
+- **Lab number:** 01, 02, 05, 08, 09
 
 # Course Catalog
 
@@ -79,6 +79,32 @@ Restart `npm run dev` after creating the file.
 - `components/ElectiveFilter.tsx` + `app/filter/page.tsx` (a "Filter" link in `NavBar`): a Client Component with SWR. The "Electives only" checkbox requests `?is_elective=true` straight from the browser.
 - `components/LikeButton.tsx`: sends `POST /courses/{id}/like` and shows the number from the server's response, so the like survives a reload.
 - `components/EnrollForm.tsx`: sends `POST /enrollments` with a JSON body, shows the enrollment number, and on 422 shows the server's message.
+
+## Lab 9 — Login: Server Action, httpOnly cookie, proxy.ts, data access layer
+
+The token never reaches the browser's JavaScript (BFF scheme): the login Server Action sends
+the form to the API's `POST /auth/login`, gets `access_token` and puts it into an httpOnly
+cookie; pages and Actions read it on the Next.js server and call the API with
+`Authorization: Bearer …`. Requires the API from `course-catalog-api` (Lab 9) with demo users
+(`python seed_users.py`), e.g. `aigerim@example.com` / `aigerim-demo-pass`.
+
+| File | Role |
+|------|------|
+| `lib/session.ts` | the only place that knows the cookie: `saveToken` (`httpOnly`, `secure`, `sameSite: "lax"`, `path: "/"`, `maxAge: 900`), `readToken`, `deleteSession`; `import "server-only"` |
+| `app/login/actions.ts` | `login` Server Action: form → `/auth/login` (`URLSearchParams`, not JSON), one error text, `redirect("/account")` |
+| `app/login/page.tsx` | client form with `useActionState`: keeps the e-mail after an error, `role="alert"` message, disabled button while pending |
+| `lib/dal.ts` | `verifySession()` (React `cache`): no token or API 401 → `/login`, other errors propagate |
+| `app/account/page.tsx`, `app/account/actions.ts` | the account page (e-mail and role from `GET /me`) and `logout` |
+| `proxy.ts` | the quick, optimistic check for `/account/:path*`: no `session` cookie → redirect to `/login` |
+
+Checked: `/account` without a cookie → 307 `/login`; a wrong password → "Invalid e-mail or
+password" with the e-mail kept; the right one → 303 `/account` and
+`Set-Cookie: session=eyJ…; Path=/; Max-Age=900; Secure; HttpOnly; SameSite=lax`;
+"Log out" → `session=; Expires=1970` and `/login`; a forged cookie
+(`session=forged.token.value`) passes `proxy.ts` but `verifySession()` gets 401 from the API →
+307 `/login`. Experiments 7 and 8 (a page without `verifySession()` opened with the forged cookie;
+the token still works in the API after "Log out") and the full threat table are in the
+`course-catalog-api` README.
 
 ## Deployment
 
